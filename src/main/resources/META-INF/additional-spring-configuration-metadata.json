@@ -39,6 +39,16 @@
       "name": "project.mail.name.from",
       "type": "java.lang.String",
       "description": "A description for 'project.name.from'"
+    },
+    {
+      "name": "project.jwt.bearer.prefix",
+      "type": "java.lang.String",
+      "description": "A description for 'project.jwt.bearer.prefix'"
+    },
+    {
+      "name": "project.jwt.token.expiration",
+      "type": "java.lang.String",
+      "description": "A description for 'project.jwt.token.expiration'"
     }
   ]
 }

@@ -15,7 +15,9 @@ import com.exercise.project.feature.user.repository.UserRepository;
 import com.exercise.project.fixture.BaseFixture;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserFixture extends BaseFixture<User> {
@@ -70,7 +72,7 @@ public class UserFixture extends BaseFixture<User> {
         try {
             userRepository.save(data);
         } catch (Exception e) {
-            System.out.println(
+            log.error(
                 "\n##############################################\n" +
                 "USERS \n" +
                 "\n##############################################\n" +
