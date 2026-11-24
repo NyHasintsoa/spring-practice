@@ -31,11 +31,6 @@
       "description": "A description for 'project.secret.key'"
     },
     {
-      "name": "project.blog.image.upload.path",
-      "type": "java.lang.String",
-      "description": "A description for 'project.blog.image.upload.path'"
-    },
-    {
       "name": "project.mail.email.from",
       "type": "java.lang.String",
       "description": "A description for 'project.mail.from'"

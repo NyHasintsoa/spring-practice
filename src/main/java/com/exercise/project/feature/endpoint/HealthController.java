@@ -1,0 +1,24 @@
+package com.exercise.project.feature.endpoint;
+
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.exercise.project.common.response.ApiResponse;
+
+@RestController 
+@RequestMapping("/api/health")
+public class HealthController {
+
+    @GetMapping
+    public ResponseEntity<ApiResponse> ping() {
+        return ResponseEntity.ok(
+            ApiResponse.success(
+                Map.of("status", "UP"),
+                "Application is running"
+            ));
+    }
+}
