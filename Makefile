@@ -28,8 +28,17 @@ dev: ## Run the project
 run: dev ## Run the project (alias: dev)
 
 .PHONY: test
-test: ## Test the project
-	$(MVN) clean test
+test: ## Test the project (unit + integration)
+	$(MVN) clean test -Dspring.profiles.active=test
+	$(MAKE) test-integration
+
+.PHONY: test-unit
+test-unit: ## Run unit tests only (*Test.java, no Spring context)
+	$(MVN) test -Dspring.profiles.active=test
+
+.PHONY: test-integration
+test-integration: ## Run integration tests only (*IT.java, Spring slices + DB)
+	$(MVN) surefire:test@integration-test -Dspring.profiles.active=test
 
 .PHONY: clean
 clean: ## Clean the project
