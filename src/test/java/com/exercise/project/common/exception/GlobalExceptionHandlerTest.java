@@ -66,4 +66,39 @@ class GlobalExceptionHandlerTest {
         Map<String, String> errors = (Map<String, String>) response.getBody().data();
         assertThat(errors).containsEntry("email", "NOT_VALID_EMAIL_VALIDATION");
     }
+
+    @Test
+    @DisplayName("handleIllegalArgument should return a 400 failure response")
+    void handleIllegalArgument_shouldReturn400FailureBody() {
+        // Arrange
+        IllegalArgumentException exception = new IllegalArgumentException("Invalid input");
+
+        // Act
+        ResponseEntity<ApiResponse> response = handler.handleIllegalArgument(exception);
+
+        // Assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().success()).isFalse();
+        assertThat(response.getBody().message()).isEqualTo("Invalid input");
+        assertThat(response.getBody().data()).isEqualTo("BAD_REQUEST");
+    }
+
+    @Test
+    @DisplayName("handleGenericException should return a safe 500 failure response")
+    void handleGenericException_shouldReturnSafe500FailureBody() {
+        // Arrange
+        Exception exception = new IllegalStateException("Sensitive internal detail");
+
+        // Act
+        ResponseEntity<ApiResponse> response = handler.handleGenericException(exception);
+
+        // Assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().success()).isFalse();
+        assertThat(response.getBody().message()).isEqualTo("An unexpected error occurred");
+        assertThat(response.getBody().message()).doesNotContain("Sensitive internal detail");
+        assertThat(response.getBody().data()).isEqualTo("INTERNAL_SERVER_ERROR");
+    }
 }

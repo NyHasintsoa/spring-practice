@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,8 +19,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.exercise.project.configuration.SecurityConfig;
 import com.exercise.project.feature.auth.dto.request.SignInRequest;
@@ -28,9 +29,13 @@ import com.exercise.project.feature.auth.dto.response.UserInfoResponse;
 import com.exercise.project.feature.auth.entity.TokenType;
 import com.exercise.project.feature.auth.service.AuthService;
 import com.exercise.project.feature.user.entity.RoleUser;
+import com.exercise.project.security.filter.AuthRequestFilter;
+import com.exercise.project.security.jwt.JwtTokenProvider;
+
+import java.util.Optional;
 
 @WebMvcTest(AuthController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, AuthRequestFilter.class})
 @Tag("integration")
 class AuthControllerIT {
 
@@ -42,6 +47,14 @@ class AuthControllerIT {
 
     @MockitoBean
     private UserDetailsService userDetailsService;
+
+    @MockitoBean
+    private JwtTokenProvider jwtTokenProvider;
+
+    @BeforeEach
+    void setUp() {
+        when(jwtTokenProvider.parseJwt(any())).thenReturn(Optional.empty());
+    }
 
     @Test
     @DisplayName("sign-in request should return a token and user details")

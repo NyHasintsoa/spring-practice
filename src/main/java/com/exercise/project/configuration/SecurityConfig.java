@@ -3,7 +3,6 @@ package com.exercise.project.configuration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -14,6 +13,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import com.exercise.project.security.filter.AuthRequestFilter;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,23 +27,27 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
     private final UserDetailsService authService;
+    private final AuthRequestFilter authRequestFilter;
 
     @Bean
     SecurityFilterChain securityFilterChain(
-        HttpSecurity httpSecurity
+        HttpSecurity httpSecurity,
+        AuthenticationManager authenticationManager
     ) throws Exception {
         httpSecurity
             .csrf((csrf) -> csrf.disable())
             .cors((cors) -> cors.disable())
             .authorizeHttpRequests(
-                (request) -> request
-                    .anyRequest().permitAll()
+                (requests) -> requests
+                    .requestMatchers("/api/auth/sign-in", "/api/health").permitAll()
+                    .requestMatchers("/api/fixtures/**").hasRole("ADMIN")
+                    .anyRequest().authenticated()
             )
             .sessionManagement(
                 manager -> manager.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
-            .authenticationProvider(authenticationProvider())
-            .authenticationManager(authenticationManager())
+            .authenticationManager(authenticationManager)
+            .addFilterBefore(authRequestFilter, UsernamePasswordAuthenticationFilter.class)
         ;
         return httpSecurity.build();
     }
@@ -52,17 +58,10 @@ public class SecurityConfig {
     }
 
     @Bean
-    AuthenticationManager authenticationManager() throws Exception {
+    AuthenticationManager authenticationManager(PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(authService);
-        authProvider.setPasswordEncoder(passwordEncoder());
+        authProvider.setPasswordEncoder(passwordEncoder);
         return new ProviderManager(authProvider);
-    }
-
-    @Bean
-    AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(authService);
-        authProvider.setPasswordEncoder(passwordEncoder());
-        return authProvider;
     }
 
 }

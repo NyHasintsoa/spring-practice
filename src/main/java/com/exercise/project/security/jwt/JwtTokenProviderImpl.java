@@ -65,7 +65,6 @@ public class JwtTokenProviderImpl implements JwtTokenProvider {
         return Optional.empty();
     }
 
-    @SuppressWarnings("null")
     @Override
     public String generateAccessToken(AuthUserDetails user) {
         List<String> roleNames = user.getAuthorities().stream()
@@ -118,7 +117,8 @@ public class JwtTokenProviderImpl implements JwtTokenProvider {
             | UnsupportedJwtException
             | MalformedJwtException
             | SecurityException
-            | IllegalArgumentException e) {
+            | IllegalArgumentException e
+        ) {
             return false;
         }
     }
