@@ -17,7 +17,6 @@ import org.springframework.util.StringUtils;
 
 import com.exercise.project.common.util.JwtKeyPairUtil;
 import com.exercise.project.feature.user.entity.RoleUser;
-import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.security.AuthUserDetails;
 
 import io.jsonwebtoken.Claims;
@@ -68,9 +67,9 @@ public class JwtTokenProviderImpl implements JwtTokenProvider {
 
     @SuppressWarnings("null")
     @Override
-    public String generateAccessToken(User user) {
-        List<String> roleNames = user.getRoles().stream()
-                .map(RoleUser::name)
+    public String generateAccessToken(AuthUserDetails user) {
+        List<String> roleNames = user.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
                 .toList();
 
         Map<String, Object> claims = Map.of(
@@ -78,7 +77,7 @@ public class JwtTokenProviderImpl implements JwtTokenProvider {
                 CLAIM_ROLES, roleNames
         );
 
-        return buildToken(claims, user.getEmail(), JWT_TOKEN_EXPIRATION);
+        return buildToken(claims, user.getUsername(), JWT_TOKEN_EXPIRATION);
     }
 
     private String buildToken(

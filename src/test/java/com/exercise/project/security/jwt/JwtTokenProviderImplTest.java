@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 import com.exercise.project.feature.user.entity.RoleUser;
-import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.security.AuthUserDetails;
 
 @Tag("unit")
@@ -32,87 +31,85 @@ class JwtTokenProviderImplTest {
     @Test
     @DisplayName("generateAccessToken should create a non-empty token")
     void generateAccessToken_shouldCreateNonEmptyToken() {
-        // Given
-        User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
+        // Arrange
+        AuthUserDetails user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
 
-        // When
+        // Act
         String token = jwtTokenProvider.generateAccessToken(user);
 
-        // Then
+        // Assert
         assertThat(token).isNotBlank();
     }
 
     @Test
     @DisplayName("getUsernameFromToken should return the user email")
     void getUsernameFromToken_shouldReturnUserEmail() {
-        // Given
-        User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
+        // Arrange
+        AuthUserDetails user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
         String token = jwtTokenProvider.generateAccessToken(user);
 
-        // When
+        // Act
         String username = jwtTokenProvider.getUsernameFromToken(token);
 
-        // Then
+        // Assert
         assertThat(username).isEqualTo("user@domain.com");
     }
 
     @Test
     @DisplayName("validateToken should return true for a valid token")
     void validateToken_shouldReturnTrueForValidToken() {
-        // Given
-        User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
+        // Arrange
+        AuthUserDetails user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
         String token = jwtTokenProvider.generateAccessToken(user);
 
-        // When
+        // Act
         boolean valid = jwtTokenProvider.validateToken(token);
 
-        // Then
+        // Assert
         assertThat(valid).isTrue();
     }
 
     @Test
     @DisplayName("validateToken should return false for an invalid token")
     void validateToken_shouldReturnFalseForInvalidToken() {
-        // When
+        // Act
         boolean valid = jwtTokenProvider.validateToken("invalid.token.value");
 
-        // Then
+        // Assert
         assertThat(valid).isFalse();
     }
 
     @Test
     @DisplayName("validateToken should return false for an expired token")
     void validateToken_shouldReturnFalseForExpiredToken() {
-        // Given
-        User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
+        // Arrange
+        AuthUserDetails user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
         String expiredToken = buildExpiredToken(user);
 
-        // When
+        // Act
         boolean valid = jwtTokenProvider.validateToken(expiredToken);
 
-        // Then
+        // Assert
         assertThat(valid).isFalse();
     }
 
     @Test
     @DisplayName("buildUserDetailsFromToken should build user details from a valid token")
     void buildUserDetailsFromToken_shouldBuildUserDetails() {
-        // Given
+        // Arrange
         UUID id = UUID.randomUUID();
-        User user = User.builder()
-            .id(id)
-            .email("user@domain.com")
-            .password("password")
-            .roles(Set.of(RoleUser.ROLE_USER, RoleUser.ROLE_ADMIN))
-            .isEnabled(true)
-            .isAccountNonLocked(true)
-            .build();
+        AuthUserDetails user = givenUser(
+            id,
+            "user@domain.com",
+            "password",
+            Set.of(RoleUser.ROLE_USER, RoleUser.ROLE_ADMIN)
+        );
         String token = jwtTokenProvider.generateAccessToken(user);
 
-        // When
+        // Act
         AuthUserDetails details = jwtTokenProvider.buildUserDetailsFromToken(token);
 
-        // Then
+        // Assert
         assertThat(details.getId()).isEqualTo(id);
         assertThat(details.getUsername()).isEqualTo("user@domain.com");
         assertThat(details.getAuthorities())
@@ -123,17 +120,17 @@ class JwtTokenProviderImplTest {
     @Test
     @DisplayName("parseJwt should return the token when bearer header is present")
     void parseJwt_shouldReturnTokenWhenBearerHeaderPresent() {
-        // Given
+        // Arrange
         String token = jwtTokenProvider.generateAccessToken(
             givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER))
         );
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Bearer " + token);
 
-        // When
+        // Act
         java.util.Optional<String> parsed = jwtTokenProvider.parseJwt(request);
 
-        // Then
+        // Assert
         assertThat(parsed).isPresent();
         assertThat(parsed.get()).isEqualTo(token);
     }
@@ -141,42 +138,39 @@ class JwtTokenProviderImplTest {
     @Test
     @DisplayName("parseJwt should return empty when no authorization header is present")
     void parseJwt_shouldReturnEmptyWhenNoAuthorizationHeader() {
-        // Given
+        // Arrange
         MockHttpServletRequest request = new MockHttpServletRequest();
 
-        // When
+        // Act
         java.util.Optional<String> parsed = jwtTokenProvider.parseJwt(request);
 
-        // Then
+        // Assert
         assertThat(parsed).isEmpty();
     }
 
     @Test
     @DisplayName("parseJwt should return empty when header does not start with bearer prefix")
     void parseJwt_shouldReturnEmptyWhenHeaderDoesNotStartWithBearer() {
-        // Given
+        // Arrange
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Basic somecredentials");
 
-        // When
+        // Act
         java.util.Optional<String> parsed = jwtTokenProvider.parseJwt(request);
 
-        // Then
+        // Assert
         assertThat(parsed).isEmpty();
     }
 
-    private User givenUser(String email, Set<RoleUser> roles) {
-        return User.builder()
-            .id(UUID.randomUUID())
-            .email(email)
-            .password("password")
-            .roles(roles)
-            .isEnabled(true)
-            .isAccountNonLocked(true)
-            .build();
+    private AuthUserDetails givenUser(String email, Set<RoleUser> roles) {
+        return givenUser(UUID.randomUUID(), email, "password", roles);
     }
 
-    private String buildExpiredToken(User user) {
+    private AuthUserDetails givenUser(UUID id, String email, String password, Set<RoleUser> roles) {
+        return AuthUserDetails.fromUser(id, email, password, roles);
+    }
+
+    private String buildExpiredToken(AuthUserDetails user) {
         return new JwtTokenProviderImpl(BEARER_PREFIX.trim(), -1, ISSUER)
             .generateAccessToken(user);
     }

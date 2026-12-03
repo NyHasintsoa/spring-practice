@@ -16,10 +16,10 @@ class JwtKeyPairUtilTest {
     @Test
     @DisplayName("getPrivateKey should load a non-null RSA private key from the classpath")
     void getPrivateKey_shouldLoadPrivateKeyFromClasspath() {
-        // When
+        // Act
         PrivateKey privateKey = JwtKeyPairUtil.getPrivateKey();
 
-        // Then
+        // Assert
         assertThat(privateKey).isNotNull();
         assertThat(privateKey.getAlgorithm()).isEqualTo("RSA");
         assertThat(privateKey.getFormat()).isEqualTo("PKCS#8");
@@ -28,10 +28,10 @@ class JwtKeyPairUtilTest {
     @Test
     @DisplayName("getPublicKey should load a non-null RSA public key from the classpath")
     void getPublicKey_shouldLoadPublicKeyFromClasspath() {
-        // When
+        // Act
         PublicKey publicKey = JwtKeyPairUtil.getPublicKey();
 
-        // Then
+        // Assert
         assertThat(publicKey).isNotNull();
         assertThat(publicKey.getAlgorithm()).isEqualTo("RSA");
         assertThat(publicKey.getFormat()).isEqualTo("X.509");
@@ -40,11 +40,11 @@ class JwtKeyPairUtilTest {
     @Test
     @DisplayName("private and public keys should form a valid key pair")
     void privateAndPublicKeys_shouldFormValidKeyPair() {
-        // When
+        // Act
         PrivateKey privateKey = JwtKeyPairUtil.getPrivateKey();
         PublicKey publicKey = JwtKeyPairUtil.getPublicKey();
 
-        // Then
+        // Assert
         assertThat(privateKey).isNotNull();
         assertThat(publicKey).isNotNull();
         assertThat(((Key) privateKey).getAlgorithm()).isEqualTo(((Key) publicKey).getAlgorithm());

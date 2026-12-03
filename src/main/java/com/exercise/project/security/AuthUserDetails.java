@@ -20,8 +20,21 @@ public class AuthUserDetails implements UserDetails {
     private String password;
     private Set<RoleUser> roles;
 
+    public static AuthUserDetails fromUser(
+        UUID id,
+        String email,
+        String password,
+        Set<RoleUser> roles
+    ) {
+        return new AuthUserDetails(id, email, password, roles);
+    }
+
     public UUID getId() {
         return id;
+    }
+
+    public Set<RoleUser> getRoles() {
+        return roles;
     }
 
     @Override

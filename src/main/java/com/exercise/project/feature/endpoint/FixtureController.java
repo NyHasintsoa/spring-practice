@@ -21,6 +21,7 @@ public class FixtureController {
 
     @GetMapping("")
     public ResponseEntity<ApiResponse> initialize() {
+        fixture.truncateAllTables();
         fixture.init();
 
         return ResponseEntity.ok(

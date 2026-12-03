@@ -1,7 +1,7 @@
 package com.exercise.project.feature.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -37,14 +37,14 @@ class UserServiceImplTest {
     @Test
     @DisplayName("getAllUsers should return all users from the repository")
     void getAllUsers_shouldReturnAllUsers() {
-        // Given
+        // Arrange
         User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
         when(userRepository.findAll()).thenReturn(List.of(user));
 
-        // When
+        // Act
         List<User> users = userService.getAllUsers();
 
-        // Then
+        // Assert
         assertThat(users).hasSize(1);
         assertThat(users).containsExactly(user);
         verify(userRepository).findAll();
@@ -53,16 +53,16 @@ class UserServiceImplTest {
     @Test
     @DisplayName("getById should return the user when it exists")
     void getById_shouldReturnUser_whenUserExists() {
-        // Given
+        // Arrange
         UUID id = UUID.randomUUID();
         User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
         user.setId(id);
         when(userRepository.findById(id)).thenReturn(Optional.of(user));
 
-        // When
+        // Act
         User found = userService.getById(id);
 
-        // Then
+        // Assert
         assertThat(found).isEqualTo(user);
         assertThat(found.getId()).isEqualTo(id);
         verify(userRepository).findById(id);
@@ -71,12 +71,15 @@ class UserServiceImplTest {
     @Test
     @DisplayName("getById should throw UserNotFoundException when the user does not exist")
     void getById_shouldThrowUserNotFoundException_whenUserDoesNotExist() {
-        // Given
+        // Arrange
         UUID id = UUID.randomUUID();
         when(userRepository.findById(id)).thenReturn(Optional.empty());
 
-        // When / Then
-        assertThatThrownBy(() -> userService.getById(id))
+        // Act
+        Throwable thrown = catchThrowable(() -> userService.getById(id));
+
+        // Assert
+        assertThat(thrown)
             .isInstanceOf(UserNotFoundException.class)
             .hasMessage("User not found with id: " + id);
         verify(userRepository).findById(id);
@@ -85,15 +88,15 @@ class UserServiceImplTest {
     @Test
     @DisplayName("getByEmail should return the user when the email exists")
     void getByEmail_shouldReturnUser_whenEmailExists() {
-        // Given
+        // Arrange
         String email = "user@domain.com";
         User user = givenUser(email, Set.of(RoleUser.ROLE_USER));
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
 
-        // When
+        // Act
         User found = userService.getByEmail(email);
 
-        // Then
+        // Assert
         assertThat(found).isEqualTo(user);
         assertThat(found.getEmail()).isEqualTo(email);
         verify(userRepository).findByEmail(email);
@@ -102,12 +105,15 @@ class UserServiceImplTest {
     @Test
     @DisplayName("getByEmail should throw UserNotFoundException when the email does not exist")
     void getByEmail_shouldThrowUserNotFoundException_whenEmailDoesNotExist() {
-        // Given
+        // Arrange
         String email = "unknown@domain.com";
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
-        // When / Then
-        assertThatThrownBy(() -> userService.getByEmail(email))
+        // Act
+        Throwable thrown = catchThrowable(() -> userService.getByEmail(email));
+
+        // Assert
+        assertThat(thrown)
             .isInstanceOf(UserNotFoundException.class)
             .hasMessage("User not found with email: " + email);
         verify(userRepository).findByEmail(email);
@@ -116,14 +122,14 @@ class UserServiceImplTest {
     @Test
     @DisplayName("saveOrUpdate should save the user and return it")
     void saveOrUpdate_shouldSaveAndReturnUser() {
-        // Given
+        // Arrange
         User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
         when(userRepository.save(user)).thenReturn(user);
 
-        // When
+        // Act
         User saved = userService.saveOrUpdate(user);
 
-        // Then
+        // Assert
         assertThat(saved).isEqualTo(user);
         verify(userRepository).save(user);
     }
@@ -131,14 +137,14 @@ class UserServiceImplTest {
     @Test
     @DisplayName("persistUser should generate a random id and save the user")
     void persistUser_shouldGenerateIdAndSaveUser() {
-        // Given
+        // Arrange
         User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        // When
+        // Act
         User saved = userService.persistUser(user);
 
-        // Then
+        // Assert
         assertThat(saved).isNotNull();
         assertThat(saved.getId()).isNotNull();
 
@@ -150,13 +156,13 @@ class UserServiceImplTest {
     @Test
     @DisplayName("deleteById should delete the user by id without fetching it first")
     void deleteById_shouldDeleteUserById() {
-        // Given
+        // Arrange
         UUID id = UUID.randomUUID();
 
-        // When
+        // Act
         userService.deleteById(id);
 
-        // Then
+        // Assert
         verify(userRepository).deleteById(id);
         verify(userRepository, never()).findById(id);
     }

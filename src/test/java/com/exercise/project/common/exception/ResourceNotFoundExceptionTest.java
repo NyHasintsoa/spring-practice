@@ -1,7 +1,7 @@
 package com.exercise.project.common.exception;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -13,13 +13,13 @@ class ResourceNotFoundExceptionTest {
     @Test
     @DisplayName("constructor should set the message")
     void constructor_shouldSetMessage() {
-        // Given
+        // Arrange
         String message = "User not found with id: 123";
 
-        // When
+        // Act
         ResourceNotFoundException exception = new ResourceNotFoundException(message);
 
-        // Then
+        // Assert
         assertThat(exception).isInstanceOf(RuntimeException.class);
         assertThat(exception).hasMessage(message);
         assertThat(exception.getCause()).isNull();
@@ -28,8 +28,10 @@ class ResourceNotFoundExceptionTest {
     @Test
     @DisplayName("constructor with null message should not throw")
     void constructor_withNullMessage_shouldNotThrow() {
-        // When / Then
+        // Act
         ResourceNotFoundException exception = new ResourceNotFoundException(null);
+
+        // Assert
         assertThat(exception).isNotNull();
         assertThat(exception.getMessage()).isNull();
     }
@@ -37,11 +39,14 @@ class ResourceNotFoundExceptionTest {
     @Test
     @DisplayName("exception can be thrown and caught")
     void exception_shouldBeThrowAndCatchable() {
-        // When / Then
-        assertThatThrownBy(() -> {
+        // Act
+        Throwable thrown = catchThrowable(() -> {
             throw new ResourceNotFoundException("Resource not found");
-        })
-        .isInstanceOf(ResourceNotFoundException.class)
-        .hasMessage("Resource not found");
+        });
+
+        // Assert
+        assertThat(thrown)
+            .isInstanceOf(ResourceNotFoundException.class)
+            .hasMessage("Resource not found");
     }
 }

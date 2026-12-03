@@ -14,13 +14,13 @@ class SecurityConfigTest {
     @Test
     @DisplayName("passwordEncoder should be a BCryptPasswordEncoder bean")
     void passwordEncoder_shouldBeBCryptPasswordEncoder() {
-        // Given
-        SecurityConfig config = new SecurityConfig();
+        // Arrange
+        SecurityConfig config = new SecurityConfig(null);
 
-        // When
+        // Act
         PasswordEncoder passwordEncoder = config.passwordEncoder();
 
-        // Then
+        // Assert
         assertThat(passwordEncoder).isInstanceOf(BCryptPasswordEncoder.class);
     }
 }

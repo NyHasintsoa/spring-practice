@@ -16,13 +16,13 @@ class UserNotFoundExceptionTest {
     @Test
     @DisplayName("byId should create a UserNotFoundException with the id message")
     void byId_shouldCreateExceptionWithIdMessage() {
-        // Given
+        // Arrange
         UUID id = UUID.randomUUID();
 
-        // When
+        // Act
         UserNotFoundException exception = UserNotFoundException.byId(id);
 
-        // Then
+        // Assert
         assertThat(exception).isInstanceOf(ResourceNotFoundException.class);
         assertThat(exception).hasMessage("User not found with id: " + id);
     }
@@ -30,13 +30,13 @@ class UserNotFoundExceptionTest {
     @Test
     @DisplayName("byEmail should create a UserNotFoundException with the email message")
     void byEmail_shouldCreateExceptionWithEmailMessage() {
-        // Given
+        // Arrange
         String email = "user@domain.com";
 
-        // When
+        // Act
         UserNotFoundException exception = UserNotFoundException.byEmail(email);
 
-        // Then
+        // Assert
         assertThat(exception).isInstanceOf(ResourceNotFoundException.class);
         assertThat(exception).hasMessage("User not found with email: " + email);
     }

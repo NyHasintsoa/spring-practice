@@ -26,13 +26,13 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("handleNotFound should return 404 with a failure body")
     void handleNotFound_shouldReturn404WithFailureBody() {
-        // Given
+        // Arrange
         ResourceNotFoundException exception = new ResourceNotFoundException("User not found");
 
-        // When
+        // Act
         ResponseEntity<ApiResponse> response = handler.handleNotFound(exception);
 
-        // Then
+        // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().success()).isFalse();
@@ -44,7 +44,7 @@ class GlobalExceptionHandlerTest {
     @SuppressWarnings("unchecked")
     @DisplayName("handleValidation should return 400 with field errors")
     void handleValidation_shouldReturn400WithFieldErrors() {
-        // Given
+        // Arrange
         MethodArgumentNotValidException exception = mock(MethodArgumentNotValidException.class);
         BindingResult bindingResult = mock(BindingResult.class);
         FieldError fieldError = mock(FieldError.class);
@@ -54,10 +54,10 @@ class GlobalExceptionHandlerTest {
         when(fieldError.getField()).thenReturn("email");
         when(fieldError.getDefaultMessage()).thenReturn("NOT_VALID_EMAIL_VALIDATION");
 
-        // When
+        // Act
         ResponseEntity<ApiResponse> response = handler.handleValidation(exception);
 
-        // Then
+        // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().success()).isFalse();

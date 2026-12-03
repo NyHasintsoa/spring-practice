@@ -12,13 +12,13 @@ class ApiResponseTest {
     @Test
     @DisplayName("success(Object) should build a successful response with default message")
     void success_shouldBuildSuccessfulResponseWithDefaultMessage() {
-        // Given
+        // Arrange
         Object data = new Object();
 
-        // When
+        // Act
         ApiResponse response = ApiResponse.success(data);
 
-        // Then
+        // Assert
         assertThat(response.success()).isTrue();
         assertThat(response.message()).isEqualTo("Operation successful");
         assertThat(response.data()).isSameAs(data);
@@ -27,14 +27,14 @@ class ApiResponseTest {
     @Test
     @DisplayName("success(Object, String) should build a successful response with custom message")
     void successWithCustomMessage_shouldBuildSuccessfulResponse() {
-        // Given
+        // Arrange
         Object data = new Object();
         String message = "Custom success message";
 
-        // When
+        // Act
         ApiResponse response = ApiResponse.success(data, message);
 
-        // Then
+        // Assert
         assertThat(response.success()).isTrue();
         assertThat(response.message()).isEqualTo(message);
         assertThat(response.data()).isSameAs(data);
@@ -43,13 +43,13 @@ class ApiResponseTest {
     @Test
     @DisplayName("failure(String) should build a failed response with null data")
     void failure_shouldBuildFailedResponseWithNullData() {
-        // Given
+        // Arrange
         String message = "Something went wrong";
 
-        // When
+        // Act
         ApiResponse response = ApiResponse.failure(message);
 
-        // Then
+        // Assert
         assertThat(response.success()).isFalse();
         assertThat(response.message()).isEqualTo(message);
         assertThat(response.data()).isNull();
@@ -58,14 +58,14 @@ class ApiResponseTest {
     @Test
     @DisplayName("failure(Object, String) should build a failed response with data")
     void failureWithData_shouldBuildFailedResponseWithData() {
-        // Given
+        // Arrange
         Object data = new Object();
         String message = "Validation failed";
 
-        // When
+        // Act
         ApiResponse response = ApiResponse.failure(data, message);
 
-        // Then
+        // Assert
         assertThat(response.success()).isFalse();
         assertThat(response.message()).isEqualTo(message);
         assertThat(response.data()).isSameAs(data);
@@ -74,17 +74,17 @@ class ApiResponseTest {
     @Test
     @DisplayName("builder should build a response with all fields")
     void builder_shouldBuildResponseWithAllFields() {
-        // Given
+        // Arrange
         Object data = new Object();
 
-        // When
+        // Act
         ApiResponse response = ApiResponse.builder()
             .success(false)
             .message("builder message")
             .data(data)
             .build();
 
-        // Then
+        // Assert
         assertThat(response.success()).isFalse();
         assertThat(response.message()).isEqualTo("builder message");
         assertThat(response.data()).isSameAs(data);

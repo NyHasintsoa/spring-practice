@@ -15,18 +15,39 @@ import com.exercise.project.feature.user.entity.RoleUser;
 class AuthUserDetailsTest {
 
     @Test
+    @DisplayName("fromUser should create details from user values")
+    void fromUser_shouldCreateDetailsFromUserValues() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        String email = "user@domain.com";
+        String password = "password";
+        Set<RoleUser> roles = Set.of(RoleUser.ROLE_USER);
+
+        // Act
+        AuthUserDetails details = AuthUserDetails.fromUser(id, email, password, roles);
+
+        // Assert
+        assertThat(details.getId()).isEqualTo(id);
+        assertThat(details.getUsername()).isEqualTo(email);
+        assertThat(details.getPassword()).isEqualTo(password);
+        assertThat(details.getAuthorities())
+            .extracting("authority")
+            .containsExactly("ROLE_USER");
+    }
+
+    @Test
     @DisplayName("getters should return the constructor values")
     void getters_shouldReturnConstructorValues() {
-        // Given
+        // Arrange
         UUID id = UUID.randomUUID();
         String email = "user@domain.com";
         String password = "password";
         Set<RoleUser> roles = Set.of(RoleUser.ROLE_USER, RoleUser.ROLE_ADMIN);
 
-        // When
+        // Act
         AuthUserDetails details = new AuthUserDetails(id, email, password, roles);
 
-        // Then
+        // Assert
         assertThat(details.getId()).isEqualTo(id);
         assertThat(details.getUsername()).isEqualTo(email);
         assertThat(details.getPassword()).isEqualTo(password);
@@ -38,13 +59,13 @@ class AuthUserDetailsTest {
     @Test
     @DisplayName("isEnabled should return true by default")
     void isEnabled_shouldReturnTrueByDefault() {
-        // Given
+        // Arrange
         AuthUserDetails details = new AuthUserDetails(
             UUID.randomUUID(), "user@domain.com", "password",
             Set.of(RoleUser.ROLE_USER)
         );
 
-        // Then
+        // Assert
         assertThat(details.isEnabled()).isTrue();
         assertThat(details.isAccountNonExpired()).isTrue();
         assertThat(details.isAccountNonLocked()).isTrue();
@@ -54,12 +75,12 @@ class AuthUserDetailsTest {
     @Test
     @DisplayName("with no roles should have empty authorities")
     void withNoRoles_shouldHaveEmptyAuthorities() {
-        // Given
+        // Arrange
         AuthUserDetails details = new AuthUserDetails(
             UUID.randomUUID(), "user@domain.com", "password", Set.of()
         );
 
-        // Then
+        // Assert
         assertThat(details.getAuthorities()).isEmpty();
     }
 }

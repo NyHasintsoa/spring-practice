@@ -19,14 +19,14 @@ class FixtureControllerTest {
     @Test
     @DisplayName("initialize should call appFixture.init and return 200 with success response")
     void initialize_shouldCallAppFixtureInitAndReturn200() {
-        // Given
+        // Arrange
         AppFixture appFixture = mock(AppFixture.class);
         FixtureController controller = new FixtureController(appFixture);
 
-        // When
+        // Act
         ResponseEntity<ApiResponse> response = controller.initialize();
 
-        // Then
+        // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().success()).isTrue();

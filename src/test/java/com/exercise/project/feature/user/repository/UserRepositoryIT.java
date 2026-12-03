@@ -35,7 +35,7 @@ class UserRepositoryIT {
     @Test
     @DisplayName("findByEmail should return the user when the email exists")
     void findByEmail_shouldReturnUser_whenEmailExists() {
-        // Given
+        // Arrange
         String email = FAKER.internet().emailAddress();
         User user = User.builder()
             .id(UUID.randomUUID())
@@ -49,10 +49,10 @@ class UserRepositoryIT {
             .build();
         testEntityManager.persistAndFlush(user);
 
-        // When
+        // Act
         Optional<User> found = userRepository.findByEmail(email);
 
-        // Then
+        // Assert
         assertThat(found).isPresent();
         assertThat(found.get().getEmail()).isEqualTo(email);
         assertThat(found.get().getFullName()).isEqualTo(user.getFullName());
@@ -62,10 +62,10 @@ class UserRepositoryIT {
     @Test
     @DisplayName("findByEmail should return empty when the email does not exist")
     void findByEmail_shouldReturnEmpty_whenEmailDoesNotExist() {
-        // When
+        // Act
         Optional<User> found = userRepository.findByEmail("unknown@domain.com");
 
-        // Then
+        // Assert
         assertThat(found).isEmpty();
     }
 }

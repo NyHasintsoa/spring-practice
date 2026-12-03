@@ -28,13 +28,13 @@ class SignInRequestValidationTest {
     @Test
     @DisplayName("valid request should have no constraint violations")
     void validRequest_shouldHaveNoViolations() {
-        // Given
+        // Arrange
         SignInRequest request = new SignInRequest("user@domain.com", "password123");
 
-        // When
+        // Act
         Set<ConstraintViolation<SignInRequest>> violations = validator.validate(request);
 
-        // Then
+        // Assert
         assertThat(violations).isEmpty();
     }
 
@@ -42,13 +42,13 @@ class SignInRequestValidationTest {
     @Test
     @DisplayName("blank email should violate NOT_BLANK_VALIDATION")
     void blankEmail_shouldViolateNotBlank() {
-        // Given
+        // Arrange
         SignInRequest request = new SignInRequest("   ", "password123");
 
-        // When
+        // Act
         Set<ConstraintViolation<SignInRequest>> violations = validator.validate(request);
 
-        // Then
+        // Assert
         assertThat(violations)
             .extracting(ConstraintViolation::getMessage)
             .contains("NOT_BLANK_VALIDATION");
@@ -58,13 +58,13 @@ class SignInRequestValidationTest {
     @Test
     @DisplayName("invalid email should violate NOT_VALID_EMAIL_VALIDATION")
     void invalidEmail_shouldViolateNotValidEmail() {
-        // Given
+        // Arrange
         SignInRequest request = new SignInRequest("not-an-email", "password123");
 
-        // When
+        // Act
         Set<ConstraintViolation<SignInRequest>> violations = validator.validate(request);
 
-        // Then
+        // Assert
         assertThat(violations)
             .extracting(ConstraintViolation::getMessage)
             .contains("NOT_VALID_EMAIL_VALIDATION");
@@ -73,13 +73,13 @@ class SignInRequestValidationTest {
     @Test
     @DisplayName("blank password should have constraint violations")
     void blankPassword_shouldHaveViolations() {
-        // Given
+        // Arrange
         SignInRequest request = new SignInRequest("user@domain.com", "   ");
 
-        // When
+        // Act
         Set<ConstraintViolation<SignInRequest>> violations = validator.validate(request);
 
-        // Then
+        // Assert
         // @NotBlank (default locale message) and @Size(min = 5) both fire
         assertThat(violations).isNotEmpty();
     }
@@ -88,13 +88,13 @@ class SignInRequestValidationTest {
     @Test
     @DisplayName("short password should violate PASSWORD_NOT_IN_SIZE_VALIDATION")
     void shortPassword_shouldViolateSize() {
-        // Given
+        // Arrange
         SignInRequest request = new SignInRequest("user@domain.com", "abcd");
 
-        // When
+        // Act
         Set<ConstraintViolation<SignInRequest>> violations = validator.validate(request);
 
-        // Then
+        // Assert
         assertThat(violations)
             .extracting(ConstraintViolation::getMessage)
             .contains("PASSWORD_NOT_IN_SIZE_VALIDATION");

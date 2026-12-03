@@ -25,9 +25,11 @@ class HealthControllerIT {
     @Test
     @DisplayName("ping should return 200 with application running status")
     void ping_shouldReturn200WithApplicationRunningStatus() throws Exception {
-        // When + Then
-        mockMvc.perform(get("/api/health"))
-            .andExpect(status().isOk())
+        // Act
+        var result = mockMvc.perform(get("/api/health"));
+
+        // Assert
+        result.andExpect(status().isOk())
             .andExpect(jsonPath("$.success").value(true))
             .andExpect(jsonPath("$.message").value("Application is running"))
             .andExpect(jsonPath("$.data.status").value("UP"));

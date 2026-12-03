@@ -40,10 +40,10 @@ class UserFixtureTest {
     @Test
     @DisplayName("create should build a user with default values")
     void create_shouldBuildUserWithDefaultValues() {
-        // When
+        // Act
         User user = userFixture.create();
 
-        // Then
+        // Assert
         assertThat(user).isNotNull();
         assertThat(user.getId()).isNotNull();
         assertThat(user.getEmail()).isNotBlank();
@@ -57,23 +57,23 @@ class UserFixtureTest {
     @Test
     @DisplayName("store should persist the user to the repository")
     void store_shouldPersistUserToRepository() {
-        // Given
+        // Arrange
         User user = userFixture.create();
 
-        // When
+        // Act
         userFixture.store(user);
 
-        // Then
+        // Assert
         verify(userRepository).save(user);
     }
 
     @Test
     @DisplayName("storeAdmin should persist an admin user with both roles")
     void storeAdmin_shouldPersistAdminUserWithBothRoles() {
-        // When
+        // Act
         User admin = userFixture.storeAdmin();
 
-        // Then
+        // Assert
         assertThat(admin.getId()).isNotNull();
         assertThat(admin.getEmail()).isEqualTo("admin@domain.com");
         assertThat(admin.getRoles()).containsExactlyInAnyOrder(RoleUser.ROLE_USER, RoleUser.ROLE_ADMIN);
@@ -86,10 +86,10 @@ class UserFixtureTest {
     @Test
     @DisplayName("createMany should create multiple users with unique ids")
     void createMany_shouldCreateMultipleUsersWithUniqueIds() {
-        // When
+        // Act
         var users = userFixture.createMany(3);
 
-        // Then
+        // Assert
         assertThat(users).hasSize(3);
         assertThat(users).allMatch(u -> u.getId() != null);
         assertThat(users).allMatch(User::isEnabled);
