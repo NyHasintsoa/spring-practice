@@ -1,11 +1,14 @@
 .SILENT:
 
-MVN := mvn
+MVN := ./mvnw
+DOCKER := docker
+DOCKER_COMPOSE := $(DOCKER) compose
 
 .DEFAULT_GOAL := help
 
 PROJECT_DIR := $(PWD)/src/main/java/com/exercise/project
 RESOURCES_DIR := $(PWD)/src/main/resources
+COMPOSE_FILE := $(PWD)/compose.yaml
 
 ##-----------------------------------
 ## Application
@@ -61,6 +64,28 @@ keypair: ## Generate keypair for JWT Authentication
 	mkdir -p "$(RESOURCES_DIR)/jwt/"
 	openssl genpkey -algorithm RSA -out "$(RESOURCES_DIR)/jwt/private.pem" -pkeyopt rsa_keygen_bits:2048
 	openssl rsa -pubout -in "$(RESOURCES_DIR)/jwt/private.pem" -out "$(RESOURCES_DIR)/jwt/public.pem"
+
+##
+##-----------------------------------
+## Docker Commands
+##-----------------------------------
+.PHONY: docker-up
+docker-up: ## Start docker containers
+	echo "Start docker containers"
+	$(DOCKER_COMPOSE) -f $(COMPOSE_FILE) up -d --build
+
+.PHONY: docker-down
+docker-down: ## Stop docker containers
+	echo "Stop docker containers"
+	$(DOCKER_COMPOSE) -f $(COMPOSE_FILE) down
+
+.PHONY: docker-logs
+docker-logs: ## Show docker logs
+	$(DOCKER_COMPOSE) -f $(COMPOSE_FILE) logs -f
+
+.PHONY: docker-prune
+docker-prune: ## Clean docker
+	$(DOCKER) system prune -af --volumes
 
 ##
 ##-----------------------------------

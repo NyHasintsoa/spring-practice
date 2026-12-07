@@ -6,12 +6,14 @@ import org.springframework.web.bind.annotation.RestController;
 import com.exercise.project.common.response.ApiResponse;
 import com.exercise.project.fixture.AppFixture;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 
 
+@Tag(name = "Usefull endpoint")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("${project.api.prefix}/fixtures")

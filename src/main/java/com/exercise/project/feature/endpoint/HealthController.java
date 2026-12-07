@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.exercise.project.common.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
+@Tag(name = "Usefull endpoint")
 @Slf4j
 @RestController
 @RequestMapping("/api/health")

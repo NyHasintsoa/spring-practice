@@ -8,6 +8,7 @@ import com.exercise.project.feature.auth.dto.request.SignInRequest;
 import com.exercise.project.feature.auth.dto.response.JwtResponse;
 import com.exercise.project.feature.auth.service.AuthService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
 
 
+@Tag(name = "Authentication", description = "Authentication API")
 @RestController
 @RequestMapping("${project.api.prefix}/auth")
 @RequiredArgsConstructor
