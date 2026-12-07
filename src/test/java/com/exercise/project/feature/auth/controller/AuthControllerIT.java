@@ -1,0 +1,142 @@
+package com.exercise.project.feature.auth.controller;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Set;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import com.exercise.project.configuration.SecurityConfig;
+import com.exercise.project.feature.auth.dto.request.SignInRequest;
+import com.exercise.project.feature.auth.dto.response.JwtResponse;
+import com.exercise.project.feature.auth.dto.response.UserInfoResponse;
+import com.exercise.project.feature.auth.entity.TokenType;
+import com.exercise.project.feature.auth.service.AuthService;
+import com.exercise.project.feature.user.entity.RoleUser;
+import com.exercise.project.security.filter.AuthRequestFilter;
+import com.exercise.project.security.jwt.JwtTokenProvider;
+
+import java.util.Optional;
+
+@WebMvcTest(AuthController.class)
+@Import({SecurityConfig.class, AuthRequestFilter.class})
+@Tag("integration")
+class AuthControllerIT {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private AuthService authService;
+
+    @MockitoBean
+    private UserDetailsService userDetailsService;
+
+    @MockitoBean
+    private JwtTokenProvider jwtTokenProvider;
+
+    @BeforeEach
+    void setUp() {
+        when(jwtTokenProvider.parseJwt(any())).thenReturn(Optional.empty());
+    }
+
+    @Test
+    @DisplayName("sign-in request should return a token and user details")
+    void signIn_withValidPayload_shouldReturn200AndSuccessfulResponse() throws Exception {
+        // Arrange
+        String requestBody = """
+            {
+                "email": "user@domain.com",
+                "password": "password123"
+            }
+            """;
+        when(authService.signIn(any(SignInRequest.class))).thenReturn(
+            new JwtResponse(
+                "test-access-token",
+                TokenType.BEARER_TOKEN,
+                new UserInfoResponse(
+                    UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+                    "user@domain.com",
+                    Set.of(RoleUser.ROLE_USER)
+                )
+            )
+        );
+
+        // Act
+        var result = mockMvc.perform(post("/api/auth/sign-in")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody));
+
+        // Assert
+        result.andExpect(status().isOk())
+            .andExpect(jsonPath("$.success").value(true))
+            .andExpect(jsonPath("$.message").value("Sign-in successful"))
+            .andExpect(jsonPath("$.data.token").value("test-access-token"))
+            .andExpect(jsonPath("$.data.type").value("BEARER_TOKEN"))
+            .andExpect(jsonPath("$.data.user.email").value("user@domain.com"))
+            .andExpect(jsonPath("$.data.user.id")
+                .value("123e4567-e89b-12d3-a456-426614174000"))
+            .andExpect(jsonPath("$.data.user.roles[0]").value("ROLE_USER"));
+        verify(authService).signIn(new SignInRequest("user@domain.com", "password123"));
+    }
+
+    @Test
+    @DisplayName("signIn with blank email should return 400 validation error")
+    void signIn_withBlankEmail_shouldReturn400ValidationError() throws Exception {
+        // Arrange
+        String requestBody = """
+            {
+                "email": "   ",
+                "password": "password123"
+            }
+            """;
+
+        // Act
+        var result = mockMvc.perform(post("/api/auth/sign-in")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody));
+
+        // Assert
+        result.andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.message").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    @DisplayName("signIn with short password should return 400 validation error")
+    void signIn_withShortPassword_shouldReturn400ValidationError() throws Exception {
+        // Arrange
+        String requestBody = """
+            {
+                "email": "user@domain.com",
+                "password": "abcd"
+            }
+            """;
+
+        // Act
+        var result = mockMvc.perform(post("/api/auth/sign-in")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody));
+
+        // Assert
+        result.andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.message").value("VALIDATION_ERROR"));
+    }
+}
