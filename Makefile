@@ -1,5 +1,8 @@
 .SILENT:
 
+#-----------------------------------
+# Variables
+#-----------------------------------
 MVN := ./mvnw
 DOCKER := docker
 DOCKER_COMPOSE := $(DOCKER) compose
@@ -8,7 +11,10 @@ DOCKER_COMPOSE := $(DOCKER) compose
 
 PROJECT_DIR := $(PWD)/src/main/java/com/exercise/project
 RESOURCES_DIR := $(PWD)/src/main/resources
+
 COMPOSE_FILE := $(PWD)/compose.yaml
+#-----------------------------------
+
 
 ##-----------------------------------
 ## Application
