@@ -39,9 +39,7 @@ public class SecurityConfig {
             .cors((cors) -> cors.disable())
             .authorizeHttpRequests(
                 (requests) -> requests
-                    .requestMatchers("/api/auth/sign-in", "/api/health").permitAll()
-                    .requestMatchers("/api/fixtures/**").hasRole("ADMIN")
-                    .anyRequest().authenticated()
+                    .anyRequest().permitAll()
             )
             .sessionManagement(
                 manager -> manager.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
