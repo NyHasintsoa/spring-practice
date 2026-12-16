@@ -20,7 +20,6 @@ public class HealthController {
 
     @GetMapping
     public ResponseEntity<ApiResponse> ping() {
-        log.info("Login attempt received for email: {}");
         return ResponseEntity.ok(
             ApiResponse.success(
                 Map.of("status", "UP"),

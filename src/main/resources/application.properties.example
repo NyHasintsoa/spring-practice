@@ -7,7 +7,6 @@ project.cors.allow.origins=
 project.frontend.url=
 project.backend.url=
 project.secret.key=
-project.blog.image.upload.path=public/blog/images/
 # FRAMEWORK CONFIG ############################
 server.servlet.session.cookie.secure=true
 server.port=8000
@@ -31,13 +30,9 @@ server.ssl.certificate-private-key=
 # SpringDoc Properties
 ###############################################
 springdoc.api-docs.enabled=true
-springdoc.api-docs.path=/api
+springdoc.api-docs.path=/api-docs
 springdoc.swagger-ui.path=/swagger-ui
-springdoc.show-actuator=true
 springdoc.cache.disabled=true
-springdoc.swagger-ui.with-credentials=true
-springdoc.default-produces-media-type=application/json
-springdoc.default-consumes-media-type=application/json
 ###############################################
 
 ###############################################
@@ -77,3 +72,16 @@ spring.mail.test-connection=false
 # LOGGING ###########################
 spring.mail.properties[mail.debug]=true
 ###############################################
+
+###############################################
+# Security Properties
+###############################################
+project.jwt.bearer.prefix=Bearer
+project.jwt.token.expiration=3600000
+spring.security.user.name=admin
+spring.security.user.password=admin
+# GOOGLE OAUTH2 ###############################
+# spring.security.oauth2.client.registration.google.client-id=
+# spring.security.oauth2.client.registration.google.client-secret=
+# spring.security.oauth2.client.registration.google.scope=profile,email
+# GITHUB OAUTH2 ###############################
