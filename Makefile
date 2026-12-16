@@ -43,6 +43,10 @@ test-unit: ## Run unit tests only (*Test.java, no Spring context)
 test-integration: ## Run integration tests only (*IT.java, Spring slices + DB)
 	$(MVN) surefire:test@integration-test -Dspring.profiles.active=test
 
+.PHONY: verify
+verify: ## Run tests and JaCoCo coverage check
+	$(MVN) clean verify -Dspring.profiles.active=test
+
 .PHONY: clean
 clean: ## Clean the project
 	$(MVN) clean
