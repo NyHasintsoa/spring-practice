@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.exercise.project.common.service.AbstractBaseService;
+import com.exercise.project.feature.auth.dto.response.UserProfileResponse;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.exception.UserNotFoundException;
 import com.exercise.project.feature.user.repository.UserRepository;
@@ -13,7 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class UserServiceImpl implements UserService {
+public class UserServiceImpl extends AbstractBaseService<User> implements UserService {
 
     private final UserRepository userRepository;
 
@@ -49,6 +51,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteById(UUID id) {
         userRepository.deleteById(id);
+    }
+
+    @Override
+    public Object convertToDto(User data) {
+        return UserProfileResponse.fromUser(data);
     }
 
 }

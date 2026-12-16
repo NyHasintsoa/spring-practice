@@ -17,7 +17,9 @@ public record UserInfoResponse(
 
 ) {
 
-    public static UserInfoResponse fromAuthUser(AuthUserDetails authUser) {
+    public static UserInfoResponse fromAuthUser(
+        AuthUserDetails authUser
+    ) {
         return new UserInfoResponse(
             authUser.getId(),
             authUser.getUsername(),

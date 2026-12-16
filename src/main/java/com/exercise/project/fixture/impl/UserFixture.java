@@ -31,7 +31,7 @@ public class UserFixture extends BaseFixture<User> {
         Date createdAt = faker().date().past(3, TimeUnit.DAYS);
         user.setId(UUID.randomUUID());
         user.setFullName("Admin User");
-        user.setPhone(faker().phoneNumber().phoneNumber());
+        user.setPhone(generateInternationalPhone("261", 9));
         user.setEmail("admin@domain.com");
         user.setPassword(passwordEncoder.encode("Admin@123"));
         Set<RoleUser> roles = new HashSet<RoleUser>();
@@ -53,7 +53,7 @@ public class UserFixture extends BaseFixture<User> {
         Date createdAt = faker().date().past(5, TimeUnit.DAYS);
         user.setId(UUID.randomUUID());
         user.setFullName(faker().name().fullName());
-        user.setPhone(faker().phoneNumber().phoneNumber());
+        user.setPhone(generateInternationalPhone("261", 9));
         user.setEmail(faker().name().username() + "@domain.com");
         user.setPassword(passwordEncoder.encode("Admin@123"));
         Set<RoleUser> roles = new HashSet<RoleUser>();

@@ -37,6 +37,10 @@ public class AuthUserDetails implements UserDetails {
         return roles;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return roles;

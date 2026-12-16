@@ -6,10 +6,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import com.exercise.project.common.service.AbstractBaseService;
 import com.exercise.project.feature.auth.dto.request.SignInRequest;
 import com.exercise.project.feature.auth.dto.response.JwtResponse;
 import com.exercise.project.feature.auth.dto.response.UserInfoResponse;
+import com.exercise.project.feature.auth.dto.response.UserProfileResponse;
 import com.exercise.project.feature.auth.entity.TokenType;
+import com.exercise.project.feature.user.entity.User;
+import com.exercise.project.feature.user.service.UserService;
 import com.exercise.project.security.AuthUserDetails;
 import com.exercise.project.security.jwt.JwtTokenProvider;
 
@@ -18,10 +22,11 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class AuthServiceImpl implements AuthService {
+public class AuthServiceImpl extends AbstractBaseService<User> implements AuthService {
 
     private final AuthenticationManager authManager;
     private final JwtTokenProvider jwtTokenProvider;
+    private final UserService userService;
 
     @Override
     public JwtResponse signIn(SignInRequest request) {
@@ -39,6 +44,23 @@ public class AuthServiceImpl implements AuthService {
             TokenType.BEARER_TOKEN,
             UserInfoResponse.fromAuthUser(user)
         );
+    }
+
+    @Override
+    public UserInfoResponse getConnectedUserInfo() {
+        return UserInfoResponse.fromAuthUser(getConnectedUser());
+    }
+
+    @Override
+    public UserProfileResponse getProfileUser() {
+        AuthUserDetails connectedUser = getConnectedUser();
+        User user =  userService.getByEmail(connectedUser.getEmail());
+        return UserProfileResponse.fromUser(user);
+    }
+
+    @Override
+    public Object convertToDto(User data) {
+        return UserProfileResponse.fromUser(data);
     }
 
 }

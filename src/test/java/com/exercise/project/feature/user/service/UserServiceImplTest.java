@@ -24,6 +24,7 @@ import com.exercise.project.feature.user.entity.RoleUser;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.exception.UserNotFoundException;
 import com.exercise.project.feature.user.repository.UserRepository;
+import com.exercise.project.feature.auth.dto.response.UserProfileResponse;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
@@ -165,6 +166,54 @@ class UserServiceImplTest {
         // Assert
         verify(userRepository).deleteById(id);
         verify(userRepository, never()).findById(id);
+    }
+
+    @Test
+    @DisplayName("convertToDto should map user fields to a profile response")
+    void convertToDto_shouldReturnUserProfileResponse() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        User user = User.builder()
+            .id(id)
+            .email("user@domain.com")
+            .fullName("Test User")
+            .phone("+261341234567")
+            .password("encoded-password")
+            .roles(Set.of(RoleUser.ROLE_USER))
+            .build();
+
+        // Act
+        Object response = userService.convertToDto(user);
+
+        // Assert
+        assertThat(response).isEqualTo(new UserProfileResponse(
+            id,
+            "user@domain.com",
+            "Test User",
+            "+261341234567",
+            Set.of(RoleUser.ROLE_USER),
+            null
+        ));
+    }
+
+    @Test
+    @DisplayName("convertAllToDto should convert each user to a profile response")
+    void convertAllToDto_shouldConvertEveryUser() {
+        // Arrange
+        User firstUser = givenUser("first@domain.com", Set.of(RoleUser.ROLE_USER));
+        User secondUser = givenUser("second@domain.com", Set.of(RoleUser.ROLE_ADMIN));
+        List<User> users = List.of(firstUser, secondUser);
+
+        // Act
+        List<Object> responses = userService.convertAllToDto(users);
+
+        // Assert
+        assertThat(responses)
+            .hasSize(2)
+            .containsExactly(
+                UserProfileResponse.fromUser(firstUser),
+                UserProfileResponse.fromUser(secondUser)
+            );
     }
 
     private User givenUser(String email, Set<RoleUser> roles) {
