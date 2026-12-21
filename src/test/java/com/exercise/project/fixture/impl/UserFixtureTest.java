@@ -56,7 +56,7 @@ class UserFixtureTest {
 
     @Test
     @DisplayName("store should persist the user to the repository")
-    void store_shouldPersistUserToRepository() {
+    void store_shouldpersistSimpleuserToRepository() {
         // Arrange
         User user = userFixture.create();
 

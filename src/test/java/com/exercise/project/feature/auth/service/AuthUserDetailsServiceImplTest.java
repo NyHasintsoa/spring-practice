@@ -83,4 +83,29 @@ class AuthUserDetailsServiceImplTest {
             .hasMessage("User not found with email: " + email);
         verify(userRepository).findByEmail(email);
     }
+
+    @Test
+    @DisplayName("loadUserByUsername should preserve an unverified account state")
+    void loadUserByUsername_shouldReturnDisabledDetailsForUnverifiedUser() {
+        // Arrange
+        String email = "unverified@domain.com";
+        User user = User.builder()
+            .id(UUID.randomUUID())
+            .email(email)
+            .password("encoded-password")
+            .roles(Set.of(RoleUser.ROLE_USER))
+            .isEnabled(false)
+            .isAccountNonLocked(true)
+            .build();
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+
+        // Act
+        AuthUserDetails details =
+            (AuthUserDetails) authUserDetailsService.loadUserByUsername(email);
+
+        // Assert
+        assertThat(details.isEnabled()).isFalse();
+        assertThat(details.getUsername()).isEqualTo(email);
+        verify(userRepository).findByEmail(email);
+    }
 }

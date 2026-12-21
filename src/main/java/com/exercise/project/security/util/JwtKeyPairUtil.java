@@ -1,4 +1,4 @@
-package com.exercise.project.common.util;
+package com.exercise.project.security.util;
 
 import java.io.IOException;
 import java.io.InputStream;

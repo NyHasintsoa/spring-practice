@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import com.exercise.project.feature.user.entity.RoleUser;
+import com.exercise.project.feature.user.entity.User;
 
 @Tag("unit")
 class AuthUserDetailsTest {
@@ -82,5 +83,26 @@ class AuthUserDetailsTest {
 
         // Assert
         assertThat(details.getAuthorities()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("fromUser should preserve unverified and locked account state")
+    void fromUser_shouldRespectAccountStatus() {
+        // Arrange
+        User user = User.builder()
+            .id(UUID.randomUUID())
+            .email("unverified@domain.com")
+            .password("encoded-password")
+            .roles(Set.of(RoleUser.ROLE_USER))
+            .isEnabled(false)
+            .isAccountNonLocked(false)
+            .build();
+
+        // Act
+        AuthUserDetails details = AuthUserDetails.fromUser(user);
+
+        // Assert
+        assertThat(details.isEnabled()).isFalse();
+        assertThat(details.isAccountNonLocked()).isFalse();
     }
 }

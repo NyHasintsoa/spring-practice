@@ -121,6 +121,37 @@ class UserServiceImplTest {
     }
 
     @Test
+    @DisplayName("findByEmail should return the optional repository result")
+    void findByEmail_shouldReturnRepositoryResult() {
+        // Arrange
+        String email = "user@domain.com";
+        User user = givenUser(email, Set.of(RoleUser.ROLE_USER));
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+
+        // Act
+        Optional<User> found = userService.findByEmail(email);
+
+        // Assert
+        assertThat(found).contains(user);
+        verify(userRepository).findByEmail(email);
+    }
+
+    @Test
+    @DisplayName("existByEmail should reflect whether a matching user exists")
+    void existByEmail_shouldReturnWhetherEmailExists() {
+        // Arrange
+        String email = "user@domain.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
+
+        // Act
+        Boolean exists = userService.existByEmail(email);
+
+        // Assert
+        assertThat(exists).isFalse();
+        verify(userRepository).findByEmail(email);
+    }
+
+    @Test
     @DisplayName("saveOrUpdate should save the user and return it")
     void saveOrUpdate_shouldSaveAndReturnUser() {
         // Arrange
@@ -136,14 +167,14 @@ class UserServiceImplTest {
     }
 
     @Test
-    @DisplayName("persistUser should generate a random id and save the user")
-    void persistUser_shouldGenerateIdAndSaveUser() {
+    @DisplayName("persistSimpleUser should generate a random id and save the user")
+    void persistSimpleuser_shouldGenerateIdAndSaveUser() {
         // Arrange
         User user = givenUser("user@domain.com", Set.of(RoleUser.ROLE_USER));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        User saved = userService.persistUser(user);
+        User saved = userService.persistSimpleUser(user);
 
         // Assert
         assertThat(saved).isNotNull();
@@ -152,6 +183,7 @@ class UserServiceImplTest {
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
         assertThat(userCaptor.getValue().getId()).isEqualTo(saved.getId());
+        assertThat(saved.getRoles()).containsExactly(RoleUser.ROLE_USER);
     }
 
     @Test

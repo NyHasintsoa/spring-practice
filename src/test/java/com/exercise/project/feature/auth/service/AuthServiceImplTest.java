@@ -1,6 +1,8 @@
 package com.exercise.project.feature.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,8 +21,11 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.exercise.project.common.exception.AlreadyExistsException;
 import com.exercise.project.feature.auth.dto.request.SignInRequest;
+import com.exercise.project.feature.auth.dto.request.SignUpRequest;
 import com.exercise.project.feature.auth.dto.response.JwtResponse;
 import com.exercise.project.feature.auth.dto.response.UserInfoResponse;
 import com.exercise.project.feature.auth.dto.response.UserProfileResponse;
@@ -43,6 +48,9 @@ class AuthServiceImplTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     @InjectMocks
     private AuthServiceImpl authService;
 
@@ -59,7 +67,7 @@ class AuthServiceImplTest {
         String email = "user@domain.com";
         String password = "password123";
         Set<RoleUser> roles = Set.of(RoleUser.ROLE_USER);
-        SignInRequest request = new SignInRequest(email, password);
+        SignInRequest request = new SignInRequest("User@DOMAIN.COM", password);
         AuthUserDetails user = AuthUserDetails.fromUser(id, email, "encoded-password", roles);
         Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
             user, null, user.getAuthorities()
@@ -80,6 +88,58 @@ class AuthServiceImplTest {
             .isSameAs(authentication);
         verify(authManager).authenticate(new UsernamePasswordAuthenticationToken(email, password));
         verify(jwtTokenProvider).generateAccessToken(user);
+    }
+
+    @Test
+    @DisplayName("signUp should encode password before persisting a disabled account")
+    void signUp_shouldEncodePasswordAndPersistDisabledUser() {
+        // Arrange
+        SignUpRequest request = new SignUpRequest(
+            "New@DOMAIN.COM",
+            "password123",
+            "New User",
+            "password123",
+            "+261341234567"
+        );
+        when(userService.existByEmail("new@domain.com")).thenReturn(false);
+        when(passwordEncoder.encode(request.password())).thenReturn("encoded-password");
+        when(userService.persistSimpleUser(any(User.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        User user = authService.signUp(request);
+
+        // Assert
+        assertThat(user.getEmail()).isEqualTo("new@domain.com");
+        assertThat(user.getPassword()).isEqualTo("encoded-password");
+        assertThat(user.getFullName()).isEqualTo(request.fullName());
+        assertThat(user.getPhone()).isEqualTo(request.phone());
+        assertThat(user.isEnabled()).isFalse();
+        assertThat(user.isAccountNonLocked()).isTrue();
+        verify(passwordEncoder).encode(request.password());
+        verify(userService).persistSimpleUser(any(User.class));
+    }
+
+    @Test
+    @DisplayName("signUp should reject an email that already exists")
+    void signUp_withExistingEmail_shouldThrow() {
+        // Arrange
+        SignUpRequest request = new SignUpRequest(
+            "existing@domain.com",
+            "password123",
+            "Existing User",
+            "password123",
+            "+261341234567"
+        );
+        when(userService.existByEmail(request.email())).thenReturn(true);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> authService.signUp(request));
+
+        // Assert
+        assertThat(thrown)
+            .isInstanceOf(AlreadyExistsException.class)
+            .hasMessage("EMAIL_ALREADY_EXIST");
     }
 
     @Test

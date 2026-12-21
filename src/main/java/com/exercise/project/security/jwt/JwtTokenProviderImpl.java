@@ -15,9 +15,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import com.exercise.project.common.util.JwtKeyPairUtil;
 import com.exercise.project.feature.user.entity.RoleUser;
 import com.exercise.project.security.AuthUserDetails;
+import com.exercise.project.security.util.JwtKeyPairUtil;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;

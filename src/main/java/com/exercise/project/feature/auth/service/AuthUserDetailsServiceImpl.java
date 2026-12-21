@@ -25,12 +25,7 @@ public class AuthUserDetailsServiceImpl implements UserDetailsService {
             .orElseThrow(() -> new UsernameNotFoundException(
                 "User not found with email: " + username
             ));
-        return AuthUserDetails.fromUser(
-            user.getId(),
-            user.getEmail(),
-            user.getPassword(),
-            user.getRoles()
-        );
+        return AuthUserDetails.fromUser(user);
     }
 
 }
