@@ -21,12 +21,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.exercise.project.common.exception.AlreadyExistsException;
-import com.exercise.project.common.util.SecureTokenUtil;
 import com.exercise.project.feature.auth.entity.EmailVerificationToken;
 import com.exercise.project.feature.auth.repository.EmailVerificationTokenRepository;
 import com.exercise.project.feature.user.entity.RoleUser;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.service.UserService;
+import com.exercise.project.security.util.SecureTokenUtil;
 
 @ExtendWith(MockitoExtension.class)
 @Tag("unit")

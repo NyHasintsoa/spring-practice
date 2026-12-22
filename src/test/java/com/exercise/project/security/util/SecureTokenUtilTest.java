@@ -1,4 +1,4 @@
-package com.exercise.project.common.util;
+package com.exercise.project.security.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

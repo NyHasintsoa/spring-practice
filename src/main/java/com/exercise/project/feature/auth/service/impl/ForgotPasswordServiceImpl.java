@@ -15,13 +15,13 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.exercise.project.common.exception.ResourceNotFoundException;
 import com.exercise.project.common.mail.EmailSender;
-import com.exercise.project.common.util.SecureTokenUtil;
 import com.exercise.project.feature.auth.dto.request.ResetPasswordRequest;
 import com.exercise.project.feature.auth.entity.PasswordResetToken;
 import com.exercise.project.feature.auth.repository.PasswordResetTokenRepository;
 import com.exercise.project.feature.auth.service.ForgotPasswordService;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.repository.UserRepository;
+import com.exercise.project.security.util.SecureTokenUtil;
 
 import lombok.RequiredArgsConstructor;
 

@@ -1,4 +1,4 @@
-package com.exercise.project.security.exception;
+package com.exercise.project.security.handler;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;

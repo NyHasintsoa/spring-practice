@@ -8,12 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.exercise.project.common.exception.AlreadyExistsException;
-import com.exercise.project.common.util.SecureTokenUtil;
 import com.exercise.project.feature.auth.entity.EmailVerificationToken;
 import com.exercise.project.feature.auth.repository.EmailVerificationTokenRepository;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.service.UserService;
 import com.exercise.project.security.email.verifier.EmailVerificationTokenService;
+import com.exercise.project.security.util.SecureTokenUtil;
 
 import lombok.RequiredArgsConstructor;
 
