@@ -1,4 +1,4 @@
-package com.exercise.project.security.email.verifier;
+package com.exercise.project.security.email.verifier.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.never;
@@ -31,6 +31,7 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import com.exercise.project.feature.user.entity.RoleUser;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.service.UserService;
+import com.exercise.project.security.email.verifier.EmailVerificationTokenService;
 
 @ExtendWith(MockitoExtension.class)
 @Tag("unit")

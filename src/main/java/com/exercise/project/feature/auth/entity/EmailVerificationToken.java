@@ -1,4 +1,4 @@
-package com.exercise.project.security.email.verifier;
+package com.exercise.project.feature.auth.entity;
 
 import java.time.Instant;
 import java.util.UUID;

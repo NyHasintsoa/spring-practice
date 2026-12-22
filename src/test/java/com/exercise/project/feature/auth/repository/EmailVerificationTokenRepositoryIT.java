@@ -1,4 +1,4 @@
-package com.exercise.project.security.email.verifier;
+package com.exercise.project.feature.auth.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -14,6 +14,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
+import com.exercise.project.feature.auth.entity.EmailVerificationToken;
 import com.exercise.project.feature.user.entity.RoleUser;
 import com.exercise.project.feature.user.entity.User;
 

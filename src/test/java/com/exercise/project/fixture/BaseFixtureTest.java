@@ -69,11 +69,15 @@ class BaseFixtureTest {
         TestFixture fixture = new TestFixture();
 
         // Act
+        Throwable missingCountryCode = catchThrowable(() -> fixture.createPhone(null, 9));
         Throwable invalidCountryCode = catchThrowable(() -> fixture.createPhone("0261", 9));
         Throwable invalidSubscriberLength = catchThrowable(() -> fixture.createPhone("261", 0));
         Throwable tooManyDigits = catchThrowable(() -> fixture.createPhone("261", 13));
 
         // Assert
+        assertThat(missingCountryCode)
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Country code must contain digits only and not start with 0");
         assertThat(invalidCountryCode)
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("Country code must contain digits only and not start with 0");

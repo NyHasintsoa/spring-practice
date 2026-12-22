@@ -1,4 +1,4 @@
-package com.exercise.project.security.email.verifier;
+package com.exercise.project.security.email.verifier.impl;
 
 import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
@@ -17,6 +17,8 @@ import org.thymeleaf.spring6.SpringTemplateEngine;
 import com.exercise.project.common.exception.SendMailException;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.service.UserService;
+import com.exercise.project.security.email.verifier.EmailVerificationTokenService;
+import com.exercise.project.security.email.verifier.EmailVerifierService;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;

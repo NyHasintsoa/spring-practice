@@ -1,4 +1,4 @@
-package com.exercise.project.security.email.verifier;
+package com.exercise.project.security.email.verifier.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -21,13 +21,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.exercise.project.common.exception.AlreadyExistsException;
+import com.exercise.project.feature.auth.entity.EmailVerificationToken;
+import com.exercise.project.feature.auth.repository.EmailVerificationTokenRepository;
 import com.exercise.project.feature.user.entity.RoleUser;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.service.UserService;
 
 @ExtendWith(MockitoExtension.class)
 @Tag("unit")
-class EmailVerificationTokenServiceTest {
+class EmailVerificationTokenServiceImplTest {
 
     @Mock
     private EmailVerificationTokenRepository tokenRepository;
@@ -36,7 +38,7 @@ class EmailVerificationTokenServiceTest {
     private UserService userService;
 
     @InjectMocks
-    private EmailVerificationTokenService tokenService;
+    private EmailVerificationTokenServiceImpl tokenService;
 
     @Test
     @DisplayName("issueToken should return a random token and persist only its hash")
@@ -59,7 +61,7 @@ class EmailVerificationTokenServiceTest {
         assertThat(storedToken.getTokenHash()).hasSize(44).isNotEqualTo(rawToken);
         assertThat(storedToken.getExpiresAt()).isAfter(Instant.now());
         assertThat(storedToken.getExpiresAt()).isBefore(
-            Instant.now().plus(EmailVerificationTokenService.TOKEN_TTL).plusSeconds(1)
+            Instant.now().plus(EmailVerificationTokenServiceImpl.TOKEN_TTL).plusSeconds(1)
         );
     }
 
@@ -105,7 +107,7 @@ class EmailVerificationTokenServiceTest {
             user,
             "existing-hash",
             Instant.now().minusSeconds(10),
-            Instant.now().plus(EmailVerificationTokenService.TOKEN_TTL)
+            Instant.now().plus(EmailVerificationTokenServiceImpl.TOKEN_TTL)
         );
         when(tokenRepository.findByUser_Id(user.getId()))
             .thenReturn(Optional.of(recentToken));
@@ -120,6 +122,22 @@ class EmailVerificationTokenServiceTest {
     }
 
     @Test
+    @DisplayName("resend should skip token issuance for an already verified account")
+    void issueResendToken_withEnabledUser_shouldReturnEmpty() {
+        // Arrange
+        User user = unverifiedUser();
+        user.setEnabled(true);
+
+        // Act
+        Optional<String> rawToken = tokenService.issueResendToken(user);
+
+        // Assert
+        assertThat(rawToken).isEmpty();
+        verify(tokenRepository, never()).findByUser_Id(user.getId());
+        verify(tokenRepository, never()).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
     @DisplayName("resend should issue a new token after the cooldown")
     void issueResendToken_afterCooldown_shouldIssueNewToken() {
         // Arrange
@@ -127,11 +145,29 @@ class EmailVerificationTokenServiceTest {
         EmailVerificationToken oldToken = new EmailVerificationToken(
             user,
             "old-hash",
-            Instant.now().minus(EmailVerificationTokenService.RESEND_COOLDOWN)
+            Instant.now().minus(EmailVerificationTokenServiceImpl.RESEND_COOLDOWN)
                 .minusSeconds(1),
-            Instant.now().plus(EmailVerificationTokenService.TOKEN_TTL)
+            Instant.now().plus(EmailVerificationTokenServiceImpl.TOKEN_TTL)
         );
         when(tokenRepository.findByUser_Id(user.getId())).thenReturn(Optional.of(oldToken));
+
+        // Act
+        Optional<String> rawToken = tokenService.issueResendToken(user);
+
+        // Assert
+        assertThat(rawToken)
+            .hasValueSatisfying(token -> assertThat(token).matches("[A-Za-z0-9_-]{43}"));
+        verify(tokenRepository).deleteByUser_Id(user.getId());
+        verify(tokenRepository).flush();
+        verify(tokenRepository).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    @DisplayName("resend should issue a token when the account has no existing token")
+    void issueResendToken_withoutExistingToken_shouldIssueNewToken() {
+        // Arrange
+        User user = unverifiedUser();
+        when(tokenRepository.findByUser_Id(user.getId())).thenReturn(Optional.empty());
 
         // Act
         Optional<String> rawToken = tokenService.issueResendToken(user);
@@ -152,11 +188,11 @@ class EmailVerificationTokenServiceTest {
         User user = unverifiedUser();
         EmailVerificationToken storedToken = new EmailVerificationToken(
             user,
-            EmailVerificationTokenService.hashToken(rawToken),
-            Instant.now().plus(EmailVerificationTokenService.TOKEN_TTL)
+            EmailVerificationTokenServiceImpl.hashToken(rawToken),
+            Instant.now().plus(EmailVerificationTokenServiceImpl.TOKEN_TTL)
         );
         when(tokenRepository.findByTokenHash(
-            EmailVerificationTokenService.hashToken(rawToken)
+            EmailVerificationTokenServiceImpl.hashToken(rawToken)
         )).thenReturn(Optional.of(storedToken));
 
         // Act
@@ -176,11 +212,11 @@ class EmailVerificationTokenServiceTest {
         User user = unverifiedUser();
         EmailVerificationToken storedToken = new EmailVerificationToken(
             user,
-            EmailVerificationTokenService.hashToken(rawToken),
+            EmailVerificationTokenServiceImpl.hashToken(rawToken),
             Instant.now().minusSeconds(1)
         );
         when(tokenRepository.findByTokenHash(
-            EmailVerificationTokenService.hashToken(rawToken)
+            EmailVerificationTokenServiceImpl.hashToken(rawToken)
         )).thenReturn(Optional.of(storedToken));
 
         // Act
@@ -198,7 +234,7 @@ class EmailVerificationTokenServiceTest {
     void confirm_withUnknownOrBlankToken_shouldReject() {
         // Arrange
         when(tokenRepository.findByTokenHash(
-            EmailVerificationTokenService.hashToken("unknown")
+            EmailVerificationTokenServiceImpl.hashToken("unknown")
         )).thenReturn(Optional.empty());
 
         // Act

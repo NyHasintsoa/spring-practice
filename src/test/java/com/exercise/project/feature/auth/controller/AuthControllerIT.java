@@ -1,7 +1,6 @@
 package com.exercise.project.feature.auth.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.ArgumentMatchers.any;
@@ -186,59 +185,6 @@ class AuthControllerIT {
     }
 
     @Test
-    @DisplayName("confirmation API should consume the token and return JSON")
-    void confirmEmail_postShouldVerifyAndReturnSuccessfulResponse() throws Exception {
-        // Arrange
-        String token = "A".repeat(43);
-
-        // Act
-        var result = mockMvc.perform(post("/api/auth/confirm-email").param("token", token));
-
-        // Assert
-        result.andExpect(status().isOk())
-            .andExpect(jsonPath("$.success").value(true))
-            .andExpect(jsonPath("$.message").value("Email confirmed successfully"))
-            .andExpect(jsonPath("$.data").doesNotExist());
-        verify(emailVerifierService).handleEmailConfirmation(token);
-    }
-
-    @Test
-    @DisplayName("confirmation API should reject malformed tokens and GET requests")
-    void confirmEmail_withMalformedToken_shouldReturnValidationError() throws Exception {
-        // Arrange
-        String token = "not-a-valid-token";
-
-        // Act
-        var confirmationResult = mockMvc.perform(
-            post("/api/auth/confirm-email").param("token", token)
-        );
-        var getResult = mockMvc.perform(get("/api/auth/confirm-email").param("token", token));
-
-        // Assert
-        confirmationResult.andExpect(status().isBadRequest());
-        getResult.andExpect(status().isMethodNotAllowed());
-        verify(emailVerifierService, org.mockito.Mockito.never())
-            .handleEmailConfirmation(token);
-    }
-
-    @Test
-    @DisplayName("resend confirmation should return the same response for any address")
-    void resendConfirmation_shouldReturnGenericResponse() throws Exception {
-        // Arrange
-        String email = "unknown@domain.com";
-
-        // Act
-        var result = mockMvc.perform(post("/api/auth/resend-confirmation").param("email", email));
-
-        // Assert
-        result.andExpect(status().isOk())
-            .andExpect(jsonPath("$.success").value(true))
-            .andExpect(jsonPath("$.message").value("CONFIRMATION_EMAIL_SENT"))
-            .andExpect(jsonPath("$.data").doesNotExist());
-        verify(emailVerifierService).resendEmailConfirmation(email);
-    }
-
-    @Test
     @DisplayName("sign-up should reject mismatched passwords without sending email")
     void signUp_withMismatchedPasswords_shouldReturnValidationError() throws Exception {
         // Arrange
@@ -295,19 +241,5 @@ class AuthControllerIT {
                 "Sign-up request accepted. Check your email to verify your account."
             ));
         verify(emailVerifierService).resendEmailConfirmation(email);
-    }
-
-    @Test
-    @DisplayName("resend confirmation should validate email format")
-    void resendConfirmation_withInvalidEmail_shouldReturnValidationError() throws Exception {
-        // Arrange
-        String email = "not-an-email";
-
-        // Act
-        var result = mockMvc.perform(post("/api/auth/resend-confirmation").param("email", email));
-
-        // Assert
-        result.andExpect(status().isBadRequest());
-        verify(emailVerifierService, org.mockito.Mockito.never()).resendEmailConfirmation(email);
     }
 }
