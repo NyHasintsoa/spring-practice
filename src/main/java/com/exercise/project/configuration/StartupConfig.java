@@ -14,7 +14,7 @@ public class StartupConfig {
     @Value("${spring.application.name}")
     private String projectName;
 
-    @Value("${server.port:8080}")
+    @Value("${server.port:8000}")
     private String serverPort;
 
     @Value("${server.address:127.0.0.1}")

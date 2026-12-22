@@ -19,14 +19,14 @@ public record SignUpRequest(
     String email,
 
     @NotBlank(message = "NOT_BLANK_VALIDATION")
-    @Size(min = 5, message = "PASSWORD_NOT_IN_SIZE_VALIDATION")
+    @Size(min = 8, max = 100, message = "PASSWORD_SIZE_VALIDATION")
     String password,
     
     @NotBlank(message = "NOT_BLANK_VALIDATION")
     String fullName,
 
     @NotBlank(message = "NOT_BLANK_VALIDATION")
-    @Size(min = 5, message = "PASSWORD_NOT_IN_SIZE_VALIDATION")
+    @Size(min = 8, max = 100, message = "CONFIRM_PASSWORD_SIZE_VALIDATION")
     String confirmPassword,
 
     @NotBlank(message = "NOT_BLANK_VALIDATION")

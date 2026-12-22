@@ -21,6 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.exercise.project.common.exception.AlreadyExistsException;
+import com.exercise.project.common.util.SecureTokenUtil;
 import com.exercise.project.feature.auth.entity.EmailVerificationToken;
 import com.exercise.project.feature.auth.repository.EmailVerificationTokenRepository;
 import com.exercise.project.feature.user.entity.RoleUser;
@@ -58,7 +59,10 @@ class EmailVerificationTokenServiceImplTest {
         verify(tokenRepository).save(tokenCaptor.capture());
         EmailVerificationToken storedToken = tokenCaptor.getValue();
         assertThat(storedToken.getUser()).isSameAs(user);
-        assertThat(storedToken.getTokenHash()).hasSize(44).isNotEqualTo(rawToken);
+        assertThat(storedToken.getTokenHash())
+            .hasSize(64)
+            .isEqualTo(SecureTokenUtil.hashToken(rawToken))
+            .isNotEqualTo(rawToken);
         assertThat(storedToken.getExpiresAt()).isAfter(Instant.now());
         assertThat(storedToken.getExpiresAt()).isBefore(
             Instant.now().plus(EmailVerificationTokenServiceImpl.TOKEN_TTL).plusSeconds(1)
@@ -188,11 +192,11 @@ class EmailVerificationTokenServiceImplTest {
         User user = unverifiedUser();
         EmailVerificationToken storedToken = new EmailVerificationToken(
             user,
-            EmailVerificationTokenServiceImpl.hashToken(rawToken),
+            SecureTokenUtil.hashToken(rawToken),
             Instant.now().plus(EmailVerificationTokenServiceImpl.TOKEN_TTL)
         );
         when(tokenRepository.findByTokenHash(
-            EmailVerificationTokenServiceImpl.hashToken(rawToken)
+            SecureTokenUtil.hashToken(rawToken)
         )).thenReturn(Optional.of(storedToken));
 
         // Act
@@ -212,11 +216,11 @@ class EmailVerificationTokenServiceImplTest {
         User user = unverifiedUser();
         EmailVerificationToken storedToken = new EmailVerificationToken(
             user,
-            EmailVerificationTokenServiceImpl.hashToken(rawToken),
+            SecureTokenUtil.hashToken(rawToken),
             Instant.now().minusSeconds(1)
         );
         when(tokenRepository.findByTokenHash(
-            EmailVerificationTokenServiceImpl.hashToken(rawToken)
+            SecureTokenUtil.hashToken(rawToken)
         )).thenReturn(Optional.of(storedToken));
 
         // Act
@@ -234,7 +238,7 @@ class EmailVerificationTokenServiceImplTest {
     void confirm_withUnknownOrBlankToken_shouldReject() {
         // Arrange
         when(tokenRepository.findByTokenHash(
-            EmailVerificationTokenServiceImpl.hashToken("unknown")
+            SecureTokenUtil.hashToken("unknown")
         )).thenReturn(Optional.empty());
 
         // Act

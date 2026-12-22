@@ -82,7 +82,7 @@ Development (Spring Boot embedded server)
 mvn clean spring-boot:run
 ```
 
-Access the app at: http://localhost:8080
+Access the app at: http://localhost:8000
 
 ## ⚙ Configuration
 
