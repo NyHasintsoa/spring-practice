@@ -16,7 +16,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 
-@Tag(name = "Authentication", description = "Authentication API")
+@Tag(name = "Email Confirmation", description = "Email Confirmation API")
 @RestController
 @Validated
 @RequestMapping("${project.api.prefix}/auth")

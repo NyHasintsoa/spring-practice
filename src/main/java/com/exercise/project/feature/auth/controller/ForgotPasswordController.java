@@ -15,7 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-@Tag(name = "Authentication", description = "Authentication API")
+@Tag(name = "Forgot Password", description = "Forgot Password API")
 @RestController
 @RequestMapping("${project.api.prefix}/auth")
 @RequiredArgsConstructor
@@ -25,7 +25,7 @@ public class ForgotPasswordController {
 
     @PostMapping("/forgot-password")
     public ResponseEntity<ApiResponse> forgotPassword(
-            @Valid @RequestBody ForgotPasswordRequest request
+            @RequestBody @Valid ForgotPasswordRequest request
     ) {
         forgotPasswordService.requestPasswordReset(request.email());
         return ResponseEntity.ok(ApiResponse.success(null, "PASSWORD_RESET_EMAIL_SENT"));
@@ -33,7 +33,7 @@ public class ForgotPasswordController {
 
     @PostMapping("/reset-password")
     public ResponseEntity<ApiResponse> resetPassword(
-            @Valid @RequestBody ResetPasswordRequest request
+            @RequestBody @Valid ResetPasswordRequest request
     ) {
         forgotPasswordService.resetPassword(request);
         return ResponseEntity.ok(ApiResponse.success(null, "PASSWORD_RESET_SUCCESS"));

@@ -22,8 +22,8 @@ Statuses follow the legend below and are updated as development progresses.
 | Simple Refresh Token    |    🔥    |   🕓   | _Hasintsoa_ |             | Store refresh token in database                                            |
 | Revoke Token            |    🔥    |   🕓   | _Hasintsoa_ |             | Mark revoked tokens in database when `logout`                              |
 | Login Attempts Tracking |    🔥    |   🕓   | _Hasintsoa_ |             | Use Redis to store & check login attempts and `lock` user after n attempts |
-| 2FA Authentication      |    🔥    |   🕓   | _Hasintsoa_ |             | Send Mail to verify user's account AND enable user                         |
-| Password Recovery       |    🔥    |   🕓   | _Hasintsoa_ |             | Send Mail to reset user's password (no bundle)                             |
+| 2FA Authentication      |    🔥    |   ✅   | _Hasintsoa_ | 2026-12-21  | Send Mail to verify user's account AND enable user                         |
+| Password Recovery       |    🔥    |   ✅   | _Hasintsoa_ | 2026-12-22  | Send Mail to reset user's password (no bundle)                             |
 | Update Profile User     |    🔥    |   🕓   | _Hasintsoa_ |             | Update FullName and phone of the user                                      |
 | OAuth2 Social Login     |    🔥    |   🕓   | _Hasintsoa_ |             | Use `Google` and `Github` to perform Social login Authentication           |
 

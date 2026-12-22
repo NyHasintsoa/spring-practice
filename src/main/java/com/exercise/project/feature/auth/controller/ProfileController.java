@@ -12,7 +12,7 @@ import com.exercise.project.feature.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
-@Tag(name = "Authentication", description = "Authentication API")
+@Tag(name = "Profile User", description = "Profile User API")
 @RestController
 @RequestMapping("${project.api.prefix}/auth")
 @RequiredArgsConstructor
