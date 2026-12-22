@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Contact;
 import io.swagger.v3.oas.annotations.info.Info;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.annotations.servers.Server;
 
@@ -14,21 +13,18 @@ import io.swagger.v3.oas.annotations.servers.Server;
         title = "API Documentation",
         version = "1.0",
         contact = @Contact(name = "Admin User", email = "admin@domain.com"),
-        description = "Spring Boot Blog Application"
+        description = "Spring Boot REST API"
     ),
     servers = {
         @Server(
             description = "Local Server URL",
             url = "${project.backend.url}"
         )
-    },
-    security = {
-        @SecurityRequirement(name = "bearer-jwt")
     }
 )
 @SecurityScheme(
     name = "bearer-jwt",
-    description = "Paste token here to connect",
+    description = "JWT bearer access token. Use Authorize in Swagger UI and enter the token value.",
     scheme = "bearer",
     type = SecuritySchemeType.HTTP,
     in = SecuritySchemeIn.HEADER,
