@@ -1,4 +1,4 @@
-package com.exercise.project.feature.auth.service;
+package com.exercise.project.feature.auth.service.impl;
 
 import java.util.Date;
 import java.util.Locale;
@@ -18,6 +18,7 @@ import com.exercise.project.feature.auth.dto.response.JwtResponse;
 import com.exercise.project.feature.auth.dto.response.UserInfoResponse;
 import com.exercise.project.feature.auth.dto.response.UserProfileResponse;
 import com.exercise.project.feature.auth.entity.TokenType;
+import com.exercise.project.feature.auth.service.AuthService;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.service.UserService;
 import com.exercise.project.security.AuthUserDetails;

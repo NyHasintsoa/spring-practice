@@ -1,4 +1,4 @@
-package com.exercise.project.feature.auth.service;
+package com.exercise.project.feature.auth.service.impl;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

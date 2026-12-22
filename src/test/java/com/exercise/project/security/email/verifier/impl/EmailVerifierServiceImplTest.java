@@ -1,33 +1,32 @@
 package com.exercise.project.security.email.verifier.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Properties;
 import java.util.Set;
 import java.util.UUID;
 
-import jakarta.mail.Session;
-import jakarta.mail.Multipart;
-import jakarta.mail.Part;
-import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.MailSendException;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.thymeleaf.spring6.SpringTemplateEngine;
-import org.thymeleaf.templatemode.TemplateMode;
-import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 
+import com.exercise.project.common.exception.SendMailException;
+import com.exercise.project.common.mail.EmailSender;
 import com.exercise.project.feature.user.entity.RoleUser;
 import com.exercise.project.feature.user.entity.User;
 import com.exercise.project.feature.user.service.UserService;
@@ -38,7 +37,7 @@ import com.exercise.project.security.email.verifier.EmailVerificationTokenServic
 class EmailVerifierServiceImplTest {
 
     @Mock
-    private JavaMailSender mailSender;
+    private EmailSender emailSender;
 
     @Mock
     private UserService userService;
@@ -46,35 +45,22 @@ class EmailVerifierServiceImplTest {
     @Mock
     private EmailVerificationTokenService tokenService;
 
-    private SpringTemplateEngine templateEngine;
     private EmailVerifierServiceImpl emailVerifierService;
 
     @BeforeEach
     void setUp() {
-        ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
-        templateResolver.setPrefix("templates/");
-        templateResolver.setSuffix(".html");
-        templateResolver.setTemplateMode(TemplateMode.HTML);
-        templateResolver.setCharacterEncoding("UTF-8");
-        templateEngine = new SpringTemplateEngine();
-        templateEngine.setTemplateResolver(templateResolver);
-
         emailVerifierService = new EmailVerifierServiceImpl(
-            mailSender, templateEngine, userService, tokenService
+            emailSender, userService, tokenService
         );
-        ReflectionTestUtils.setField(emailVerifierService, "mailFrom", "noreply@example.com");
-        ReflectionTestUtils.setField(emailVerifierService, "nameFrom", "Example");
         ReflectionTestUtils.setField(emailVerifierService, "frontendUrl", "https://app.example.com/");
     }
 
     @Test
-    @DisplayName("send confirmation should email the opaque token from token service")
-    void sendEmailConfirmation_shouldSendVerificationEmail() throws Exception {
+    @DisplayName("send confirmation should pass token URL and variables to EmailSender")
+    void sendEmailConfirmation_shouldSendVerificationEmail() {
         // Arrange
         User user = unverifiedUser();
         String rawToken = "opaque-token-with-safe-characters_123";
-        MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
-        when(mailSender.createMimeMessage()).thenReturn(message);
         when(tokenService.issueToken(user)).thenReturn(rawToken);
 
         // Act
@@ -82,16 +68,23 @@ class EmailVerifierServiceImplTest {
 
         // Assert
         verify(tokenService).issueToken(user);
-        assertThat(message.getAllRecipients()).isNotEmpty();
-        assertThat(message.getSubject()).isEqualTo("Email Confirmation Message");
-        String htmlBody = extractText(message);
-        assertThat(htmlBody)
-            .contains(rawToken)
-            .contains(user.getEmail())
-            .contains("https://app.example.com/verify-email?token=" + rawToken)
-            .doesNotContain("https://api.example.com/api/auth/confirm-email")
-            .contains("Confirmer mon e-mail");
-        verify(mailSender).send(message);
+
+        ArgumentCaptor<Map<String, Object>> variablesCaptor = mapCaptor();
+        verify(emailSender).sendHtmlTemplate(
+            eq(user.getEmail()),
+            eq("Email Confirmation Message"),
+            eq("email/email-verification"),
+            variablesCaptor.capture(),
+            eq(Locale.ENGLISH)
+        );
+
+        Map<String, Object> variables = variablesCaptor.getValue();
+        assertThat(variables)
+            .containsEntry("email", user.getEmail())
+            .containsEntry(
+                "confirmation_url",
+                "https://app.example.com/verify-email?token=" + rawToken
+            );
     }
 
     @Test
@@ -106,30 +99,25 @@ class EmailVerifierServiceImplTest {
 
         // Assert
         verify(tokenService, never()).issueToken(user);
-        verify(mailSender, never()).send(org.mockito.ArgumentMatchers.any(MimeMessage.class));
+        verify(emailSender, never()).sendHtmlTemplate(any(), any(), any(), any(), any());
     }
 
     @Test
-    @DisplayName("mail transport failures should be surfaced with a safe message")
-    void sendEmailConfirmation_whenMailTransportFails_shouldThrowSafeException() throws Exception {
+    @DisplayName("mail transport failures should propagate SendMailException")
+    void sendEmailConfirmation_whenMailSenderFails_shouldPropagateSendMailException() {
         // Arrange
         User user = unverifiedUser();
-        MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
-        when(mailSender.createMimeMessage()).thenReturn(message);
         when(tokenService.issueToken(user)).thenReturn("opaque-token");
-        org.mockito.Mockito.doThrow(new MailSendException("recipient details"))
-            .when(mailSender).send(message);
+        SendMailException failure = new SendMailException("Unable to send email message");
+        doThrow(failure)
+            .when(emailSender)
+            .sendHtmlTemplate(any(), any(), any(), any(), any());
 
         // Act
-        Throwable thrown = org.assertj.core.api.Assertions.catchThrowable(
-            () -> emailVerifierService.sendEmailConfirmation(user)
-        );
+        Throwable thrown = catchThrowable(() -> emailVerifierService.sendEmailConfirmation(user));
 
         // Assert
-        assertThat(thrown)
-            .isInstanceOf(com.exercise.project.common.exception.SendMailException.class)
-            .hasMessage("Unable to send email verification message");
-        assertThat(thrown.getCause()).isInstanceOf(MailSendException.class);
+        assertThat(thrown).isSameAs(failure);
     }
 
     @Test
@@ -147,26 +135,35 @@ class EmailVerifierServiceImplTest {
 
         // Assert
         verify(tokenService, never()).issueToken(enabledUser);
-        verify(mailSender, never()).send(org.mockito.ArgumentMatchers.any(MimeMessage.class));
+        verify(emailSender, never()).sendHtmlTemplate(any(), any(), any(), any(), any());
     }
 
     @Test
     @DisplayName("resend should email a pending account confirmation")
-    void resendEmailConfirmation_withPendingAccount_shouldSendEmail() throws Exception {
+    void resendEmailConfirmation_withPendingAccount_shouldSendEmail() {
         // Arrange
         User user = unverifiedUser();
+        String rawToken = "opaque-token";
         when(userService.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
-        when(tokenService.issueResendToken(user)).thenReturn(Optional.of("opaque-token"));
-        when(mailSender.createMimeMessage()).thenReturn(
-            new MimeMessage(Session.getInstance(new Properties()))
-        );
+        when(tokenService.issueResendToken(user)).thenReturn(Optional.of(rawToken));
 
         // Act
         emailVerifierService.resendEmailConfirmation(user.getEmail());
 
         // Assert
         verify(tokenService).issueResendToken(user);
-        verify(mailSender).send(org.mockito.ArgumentMatchers.any(MimeMessage.class));
+
+        ArgumentCaptor<Map<String, Object>> variablesCaptor = mapCaptor();
+        verify(emailSender).sendHtmlTemplate(
+            eq(user.getEmail()),
+            eq("Email Confirmation Message"),
+            eq("email/email-verification"),
+            variablesCaptor.capture(),
+            eq(Locale.ENGLISH)
+        );
+        assertThat(variablesCaptor.getValue())
+            .containsEntry("email", user.getEmail())
+            .containsEntry("confirmation_url", "https://app.example.com/verify-email?token=" + rawToken);
     }
 
     @Test
@@ -182,6 +179,11 @@ class EmailVerifierServiceImplTest {
         verify(tokenService).confirm(token);
     }
 
+    @SuppressWarnings("unchecked")
+    private ArgumentCaptor<Map<String, Object>> mapCaptor() {
+        return (ArgumentCaptor<Map<String, Object>>) (ArgumentCaptor<?>) ArgumentCaptor.forClass(Map.class);
+    }
+
     private User unverifiedUser() {
         return User.builder()
             .id(UUID.randomUUID())
@@ -191,20 +193,5 @@ class EmailVerifierServiceImplTest {
             .isEnabled(false)
             .isAccountNonLocked(true)
             .build();
-    }
-
-    private static String extractText(Part part) throws Exception {
-        Object content = part.getContent();
-        if (content instanceof String text) {
-            return text;
-        }
-        if (content instanceof Multipart multipart) {
-            StringBuilder text = new StringBuilder();
-            for (int index = 0; index < multipart.getCount(); index++) {
-                text.append(extractText(multipart.getBodyPart(index)));
-            }
-            return text.toString();
-        }
-        return "";
     }
 }

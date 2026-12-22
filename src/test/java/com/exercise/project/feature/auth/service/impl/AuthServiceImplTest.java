@@ -1,4 +1,4 @@
-package com.exercise.project.feature.auth.service;
+package com.exercise.project.feature.auth.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
